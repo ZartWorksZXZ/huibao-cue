@@ -40,19 +40,13 @@ export async function startAudioCapture(
   source: AudioSource,
   deviceId: string,
   onChunk: (pcm16: ArrayBuffer) => void,
-  onLevels?: (levels: AudioLevels) => void
+  onLevels?: (levels: AudioLevels) => void,
+  options: { requireSystem?: boolean; onSystemEnded?: () => void } = {}
 ): Promise<AudioCapture> {
   const warnings: string[] = []
   const streams: { kind: "microphone" | "system"; stream: MediaStream }[] = []
 
-  if (source === "microphone" || source === "both") {
-    try {
-      streams.push({ kind: "microphone", stream: await getMicrophoneStream(deviceId) })
-    } catch (err) {
-      if (source === "microphone") throw err
-      warnings.push((err as Error).message)
-    }
-  }
+  // Ask for playback first, while the click that authorized capture is still active.
   if (source === "system" || source === "both") {
     try {
       const stream = await getSystemStream()
@@ -60,7 +54,15 @@ export async function startAudioCapture(
       stream.getVideoTracks().forEach((t) => t.stop())
       streams.push({ kind: "system", stream })
     } catch (err) {
-      if (source === "system" || streams.length === 0) throw err
+      if (source === "system" || options.requireSystem) throw err
+      warnings.push((err as Error).message)
+    }
+  }
+  if (source === "microphone" || source === "both") {
+    try {
+      streams.push({ kind: "microphone", stream: await getMicrophoneStream(deviceId) })
+    } catch (err) {
+      if (streams.length === 0) throw err
       warnings.push((err as Error).message)
     }
   }
@@ -84,6 +86,9 @@ export async function startAudioCapture(
   const analysers: Partial<Record<"microphone" | "system", AnalyserNode>> = {}
   const nodes: AudioNode[] = []
   for (const { kind, stream } of streams) {
+    if (kind === "system" && options.onSystemEnded) {
+      stream.getAudioTracks()[0]?.addEventListener("ended", options.onSystemEnded, { once: true })
+    }
     const input = context.createMediaStreamSource(stream)
     const analyser = context.createAnalyser()
     analyser.fftSize = 512
@@ -134,6 +139,10 @@ export async function startAudioCapture(
       merger.disconnect()
       sink.disconnect()
       nodes.forEach((n) => n.disconnect())
+      if (options.onSystemEnded) {
+        const system = streams.find((s) => s.kind === "system")
+        system?.stream.getAudioTracks()[0]?.removeEventListener("ended", options.onSystemEnded)
+      }
       streams.forEach(({ stream }) => stream.getTracks().forEach((t) => t.stop()))
       void context.close()
     }

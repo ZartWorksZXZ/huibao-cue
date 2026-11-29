@@ -1,0 +1,15 @@
+汇报提词 0.1.0
+
+基于 Apache-2.0 授权的 Meetingly，修改版。
+来源 https://github.com/iskandaryv/meetingly-ai/tree/fba3a2e43eb077a01409373553e44189d68d10b2
+本版本增加中文汇报准备界面、取自对方声道的按需提问、材料约束、置顶小窗和独立桌面入口。
+使用原项目的系统回采、采样转换、语音工作进程、模型配置和密钥存储。
+
+本地语音模型 NVIDIA Nemotron 3.5 ASR Streaming 0.6B，OpenMDW-1.1。
+原始模型 https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b
+GGUF 量化发布方 handy-computer
+https://huggingface.co/handy-computer/nemotron-3.5-asr-streaming-0.6b-gguf
+随包提供模型卡和 OpenMDW-1.1 授权。
+
+语音引擎 transcribe.cpp v0.2.4，随引擎附有其原始授权文件。
+https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.2.4

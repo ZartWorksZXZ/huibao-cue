@@ -11,3 +11,6 @@ release/
 .vscode/
 *.local
 app/vendor/transcribe/
+app/vendor/models/
+app/vendor/downloads/
+app/vendor/.prepare-*/

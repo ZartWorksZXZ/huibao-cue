@@ -2,6 +2,7 @@
 // The preload only forwards channels listed here; the renderer gets full typing.
 
 import type { CloudState } from "./cloud"
+import type { PresenterState, Question } from "./presenter"
 import type {
   ChatChunk,
   ChatMessage,
@@ -23,6 +24,12 @@ import type {
 
 /** Renderer -> main request/response. */
 export interface InvokeMap {
+  "presenter:state": () => PresenterState
+  "presenter:prepare": (notes: string, includeMic: boolean) => SettingsView
+  "presenter:start": () => void
+  "presenter:stop": () => void
+  "presenter:ask": (question?: Question) => void
+  "presenter:compact": (on: boolean) => void
   "settings:get": () => SettingsView
   "settings:update": (patch: Partial<Settings>) => SettingsView
 
@@ -100,6 +107,8 @@ export interface InvokeMap {
 
 /** Main -> renderer push events. */
 export interface EventMap {
+  "presenter:hotkey": undefined
+  "presenter:update": Partial<PresenterState>
   "session:state": SessionState
   "session:transcript": TranscriptEvent
   "session:utterance": Utterance
@@ -123,6 +132,7 @@ export type InvokeChannel = keyof InvokeMap
 export type EventChannel = keyof EventMap
 
 export const INVOKE_CHANNELS: InvokeChannel[] = [
+  "presenter:state", "presenter:prepare", "presenter:start", "presenter:stop", "presenter:ask", "presenter:compact",
   "settings:get",
   "settings:update",
   "windows:state",
@@ -172,6 +182,8 @@ export const INVOKE_CHANNELS: InvokeChannel[] = [
 ]
 
 export const EVENT_CHANNELS: EventChannel[] = [
+  "presenter:hotkey",
+  "presenter:update",
   "session:state",
   "session:transcript",
   "session:utterance",
